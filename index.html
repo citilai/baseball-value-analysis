@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>棒球內在價值分析系統 | Baseball Intrinsic Value Analysis</title>
+    <meta name="description" content="基於 Statcast 進階數據的棒球員內在價值分析系統，運用價值投資哲學找出被市場低估或高估的球員。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+TC:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="header-inner">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="14" stroke="url(#logoGrad)" stroke-width="2.5"/>
+                        <path d="M8 16C8 16 12 8 16 8C20 8 24 16 24 16C24 16 20 24 16 24C12 24 8 16 8 16Z" fill="url(#logoGrad)" opacity="0.3"/>
+                        <circle cx="16" cy="16" r="4" fill="url(#logoGrad)"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#60A5FA"/>
+                                <stop offset="100%" stop-color="#A78BFA"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>棒球內在價值分析系統</h1>
+                    <span class="logo-subtitle">Baseball Intrinsic Value Analysis System</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#overview" class="nav-link active" data-section="overview">總覽</a>
+                <a href="#scatter" class="nav-link" data-section="scatter">價值散佈</a>
+                <a href="#players" class="nav-link" data-section="players">球員分析</a>
+                <a href="#column" class="nav-link" data-section="column">投資專欄</a>
+            </nav>
+            <div class="header-badge">
+                <span class="badge-dot"></span>
+                2025 Season Data
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Section: Overview KPI Cards -->
+        <section id="overview" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-icon">📊</span>
+                    市場總覽 <span class="title-en">Market Overview</span>
+                </h2>
+                <p class="section-desc">以價值投資角度審視 MLB 球員的「價格」與「價值」錯置</p>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card kpi-undervalued" id="kpi-undervalued">
+                    <div class="kpi-icon">💎</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">低估球員 Value Buys</span>
+                        <span class="kpi-value" data-count="5">0</span>
+                        <span class="kpi-subtitle">xBA > AVG 顯著偏差</span>
+                    </div>
+                    <div class="kpi-glow kpi-glow-green"></div>
+                </div>
+                <div class="kpi-card kpi-overvalued" id="kpi-overvalued">
+                    <div class="kpi-icon">⚠️</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">高估球員 Overvalued</span>
+                        <span class="kpi-value" data-count="3">0</span>
+                        <span class="kpi-subtitle">AVG > xBA 虛高風險</span>
+                    </div>
+                    <div class="kpi-glow kpi-glow-red"></div>
+                </div>
+                <div class="kpi-card kpi-avg-gap" id="kpi-gap">
+                    <div class="kpi-icon">📐</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">最大價值偏差 Max Gap</span>
+                        <span class="kpi-value" data-count="49">0</span>
+                        <span class="kpi-subtitle">points (xBA - AVG)</span>
+                    </div>
+                    <div class="kpi-glow kpi-glow-blue"></div>
+                </div>
+                <div class="kpi-card kpi-barrel" id="kpi-barrel">
+                    <div class="kpi-icon">🔬</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">最高 Barrel% 研發力</span>
+                        <span class="kpi-value" data-count="24.7">0</span>
+                        <span class="kpi-subtitle">Aaron Judge</span>
+                    </div>
+                    <div class="kpi-glow kpi-glow-purple"></div>
+                </div>
+            </div>
+
+            <!-- Framework Explanation Cards -->
+            <div class="framework-grid">
+                <div class="framework-card">
+                    <div class="framework-header">
+                        <span class="framework-icon">💰</span>
+                        <h3>價格 (Market Price)</h3>
+                    </div>
+                    <p>打擊率 AVG — 市場當前給予該球員的「標價」，反映短期績效表現，容易受到運氣波動影響。</p>
+                    <div class="framework-tag tag-price">AVG</div>
+                </div>
+                <div class="framework-card">
+                    <div class="framework-header">
+                        <span class="framework-icon">💎</span>
+                        <h3>價值 (Intrinsic Value)</h3>
+                    </div>
+                    <p>預期打擊率 xBA — 基於擊球初速與發射角度推算的「真實打擊能力」，代表長期穩定的生產力。</p>
+                    <div class="framework-tag tag-value">xBA</div>
+                </div>
+                <div class="framework-card">
+                    <div class="framework-header">
+                        <span class="framework-icon">🏭</span>
+                        <h3>資本指標 (CapEx)</h3>
+                    </div>
+                    <p>Barrel% 與 Hard-Hit% — 代表打者「製造高品質擊球」與「強力擊球基礎」的核心能力，類似企業的研發實力。</p>
+                    <div class="framework-tag tag-capex">Barrel% / HH%</div>
+                </div>
+                <div class="framework-card">
+                    <div class="framework-header">
+                        <span class="framework-icon">📉</span>
+                        <h3>雜訊 (Market Noise)</h3>
+                    </div>
+                    <p>BABIP — 場內打擊率，反映短期運氣與市場波動。極端值通常意味著回歸均值的壓力。</p>
+                    <div class="framework-tag tag-noise">BABIP</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Scatter Plot - Price vs Value -->
+        <section id="scatter" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-icon">🎯</span>
+                    價格 vs 價值散佈圖 <span class="title-en">Price vs Intrinsic Value</span>
+                </h2>
+                <p class="section-desc">X 軸為打擊率（市場價格），Y 軸為預期打擊率（內在價值）。位於對角線上方者為「被低估」，下方者為「被高估」</p>
+            </div>
+
+            <div class="chart-container glass-card">
+                <div class="chart-toolbar">
+                    <div class="chart-legend-custom">
+                        <span class="legend-item"><span class="legend-dot dot-undervalued"></span>低估 (Value Buy)</span>
+                        <span class="legend-item"><span class="legend-dot dot-overvalued"></span>高估 (Overvalued)</span>
+                        <span class="legend-item"><span class="legend-dot dot-fair"></span>合理定價 (Fair Value)</span>
+                    </div>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" data-filter="all" id="filter-all">全部</button>
+                        <button class="chart-btn" data-filter="undervalued" id="filter-under">低估</button>
+                        <button class="chart-btn" data-filter="overvalued" id="filter-over">高估</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="scatterChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Value Gap Bar Chart -->
+            <div class="chart-row">
+                <div class="chart-container glass-card half-chart">
+                    <h3 class="chart-title">價值偏差排行 <span class="title-en">Value Gap Ranking (xBA - AVG)</span></h3>
+                    <div class="chart-wrapper">
+                        <canvas id="valueGapChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container glass-card half-chart">
+                    <h3 class="chart-title">核心資本指標 <span class="title-en">Capital Expenditure Metrics</span></h3>
+                    <div class="chart-wrapper">
+                        <canvas id="barrelChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Player Analysis Tables -->
+        <section id="players" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-icon">👤</span>
+                    球員價值分析 <span class="title-en">Player Value Analysis</span>
+                </h2>
+                <p class="section-desc">基於 2025 賽季 Statcast 進階數據，識別被市場錯置定價的球員</p>
+            </div>
+
+            <!-- Undervalued Players -->
+            <div class="table-section">
+                <div class="table-header-row">
+                    <h3 class="table-title">
+                        <span class="table-badge badge-buy">💎 VALUE BUY</span>
+                        被低估球員 — 安全邊際最大的投資標的
+                    </h3>
+                </div>
+                <div class="table-wrapper glass-card">
+                    <table class="data-table" id="undervalued-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="name">球員 Player</th>
+                                <th class="sortable" data-sort="team">球隊 Team</th>
+                                <th class="sortable" data-sort="avg">AVG<br><small>市場價格</small></th>
+                                <th class="sortable" data-sort="xba">xBA<br><small>內在價值</small></th>
+                                <th class="sortable" data-sort="gap">Value Gap<br><small>價值偏差</small></th>
+                                <th class="sortable" data-sort="barrel">Barrel%<br><small>研發實力</small></th>
+                                <th class="sortable" data-sort="hardhit">Hard-Hit%<br><small>基本面</small></th>
+                                <th class="sortable" data-sort="babip">BABIP<br><small>市場雜訊</small></th>
+                                <th>診斷 Diagnosis</th>
+                            </tr>
+                        </thead>
+                        <tbody id="undervalued-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Overvalued Players -->
+            <div class="table-section">
+                <div class="table-header-row">
+                    <h3 class="table-title">
+                        <span class="table-badge badge-sell">⚠️ OVERVALUED</span>
+                        被高估球員 — 價值回歸風險標的
+                    </h3>
+                </div>
+                <div class="table-wrapper glass-card">
+                    <table class="data-table" id="overvalued-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="name">球員 Player</th>
+                                <th class="sortable" data-sort="team">球隊 Team</th>
+                                <th class="sortable" data-sort="avg">AVG<br><small>市場價格</small></th>
+                                <th class="sortable" data-sort="xba">xBA<br><small>內在價值</small></th>
+                                <th class="sortable" data-sort="gap">Value Gap<br><small>價值偏差</small></th>
+                                <th class="sortable" data-sort="barrel">Barrel%<br><small>研發實力</small></th>
+                                <th class="sortable" data-sort="hardhit">Hard-Hit%<br><small>基本面</small></th>
+                                <th class="sortable" data-sort="babip">BABIP<br><small>市場雜訊</small></th>
+                                <th>診斷 Diagnosis</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overvalued-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Radar Chart for Selected Player -->
+            <div class="chart-container glass-card">
+                <h3 class="chart-title">球員能力雷達圖 <span class="title-en">Player Capability Radar</span></h3>
+                <div class="radar-controls">
+                    <select id="radar-player-1" class="radar-select">
+                        <option value="">選擇球員 1...</option>
+                    </select>
+                    <span class="vs-badge">VS</span>
+                    <select id="radar-player-2" class="radar-select">
+                        <option value="">選擇球員 2...</option>
+                    </select>
+                </div>
+                <div class="chart-wrapper radar-wrapper">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Column / Commentary -->
+        <section id="column" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-icon">✍️</span>
+                    投資人專欄 <span class="title-en">Value Investor's Column</span>
+                </h2>
+                <p class="section-desc">以價值投資哲學解讀棒球數據，Munger 式的理性分析</p>
+            </div>
+
+            <div class="column-grid">
+                <article class="column-card glass-card featured" id="featured-column">
+                    <div class="column-badge">🔥 Featured Analysis</div>
+                    <h3 class="column-title">Salvador Perez：被市場嚴重低估的「深度價值股」</h3>
+                    <div class="column-meta">
+                        <span class="meta-item">📅 2025 賽季分析</span>
+                        <span class="meta-item">⏱️ 閱讀時間 3 分鐘</span>
+                    </div>
+                    <div class="column-body">
+                        <p class="column-quote">"價格是你付出的，價值是你得到的。" — 華倫・巴菲特</p>
+
+                        <p>若將 MLB 球員市場視為一座證券交易所，Salvador Perez 無疑是 2025 賽季最值得關注的<strong>「深度價值標的」</strong>。</p>
+
+                        <p>讓我們直視數據：Perez 的打擊率（AVG）僅 .220，若只看這個「市場報價」，多數投資人會不屑一顧——這是一張被市場冷落的股票。然而，當我們撥開表象、檢視其<strong>內在價值</strong>時，情況截然不同。他的預期打擊率（xBA）高達 .269，意味著存在高達 <strong>49 個百分點</strong>的「安全邊際」。</p>
+
+                        <p>這樣的價值偏差從何而來？答案藏在他的<strong>核心資本指標</strong>中：18.2% 的 Barrel Rate 證明他的「研發部門」運作良好——他具備製造高品質擊球的能力；46.8% 的 Hard-Hit Rate 則說明其<strong>物理基本面穩定</strong>，這不是曇花一現的短期現象。</p>
+
+                        <p>再看雜訊指標：他的 BABIP 僅 .248，遠低於聯盟均值的 .300 左右。這意味著他的場內打擊遭遇了<strong>異常的壞運氣</strong>——擊出的硬平飛球持續直接飛進防守球員的手套。以 Munger 的話說，這是「市場先生的短期情緒波動」，而非基本面的惡化。</p>
+
+                        <p>當一家公司的<strong>研發支出持續強勁</strong>（高 Barrel%）、<strong>資產品質穩固</strong>（高 Hard-Hit%），而股價僅因短期市場情緒（低 BABIP）而低迷時，理性投資者應該做的事只有一件——<strong>買入並持有</strong>。均值回歸的力量終將使 Perez 的「帳面價值」回歸其「內在價值」。</p>
+
+                        <div class="column-verdict">
+                            <strong>📋 投資判決：</strong> 強烈低估（Strong Buy）。安全邊際充足，基本面無虞，等待均值回歸的催化劑。
+                        </div>
+                    </div>
+                </article>
+
+                <div class="column-sidebar">
+                    <article class="column-card glass-card mini-column">
+                        <div class="mini-badge undervalued-badge">💎 Value Buy</div>
+                        <h4>Andrew Vaughn — 被忽視的帳面資產</h4>
+                        <p>Vaughn 的 xBA .273 高於實際 AVG .238，35 個點的安全邊際搭配穩定的 Hard-Hit Rate (44.2%)，顯示這是一位基本面扎實但被市場暫時冷落的球員。BABIP .262 說明運氣站在他的對立面，但價值投資者知道：運氣會回歸，能力不會消失。</p>
+                    </article>
+                    <article class="column-card glass-card mini-column">
+                        <div class="mini-badge overvalued-badge">⚠️ Overvalued</div>
+                        <h4>Yandy Díaz — 高BABIP的泡沫警訊</h4>
+                        <p>Díaz 以 .300 AVG 吸引市場目光，但 xBA 僅 .268，32 個點的負向偏差意味著他的「股價」已超越「內在價值」。.348 的 BABIP 遠高於聯盟均值，暗示這波漲勢由「運氣溢價」驅動。謹慎的投資人應該考慮獲利了結。</p>
+                    </article>
+                    <article class="column-card glass-card mini-column">
+                        <div class="mini-badge neutral-badge">📊 Market Insight</div>
+                        <h4>Munger 語錄與棒球智慧</h4>
+                        <p>"反過來想，總是反過來想。" 當市場對一位打者 .220 的打擊率嗤之以鼻時，聰明的分析師會問：「他的擊球品質是否也同樣糟糕？」如果答案是否定的，那麼市場就給了你一個機會。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Methodology Section -->
+        <section id="methodology" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-icon">📖</span>
+                    分析方法論 <span class="title-en">Methodology</span>
+                </h2>
+            </div>
+            <div class="methodology-grid">
+                <div class="method-card glass-card">
+                    <h4>Step 1: 定義價格與價值</h4>
+                    <div class="method-formula">價值偏差 = xBA − AVG</div>
+                    <p>正值代表被低估（內在價值高於市場價格），負值代表被高估。</p>
+                </div>
+                <div class="method-card glass-card">
+                    <h4>Step 2: 驗證基本面</h4>
+                    <div class="method-formula">Barrel% ≥ 10% AND Hard-Hit% ≥ 40%</div>
+                    <p>確保「低估」判定有堅實的打擊品質作為支撐，而非單純的統計雜訊。</p>
+                </div>
+                <div class="method-card glass-card">
+                    <h4>Step 3: 判讀運氣指標</h4>
+                    <div class="method-formula">BABIP 偏離 .300 均值 ≥ 30pts</div>
+                    <p>極低 BABIP 暗示壞運氣（低估訊號），極高 BABIP 暗示好運氣（高估訊號）。</p>
+                </div>
+                <div class="method-card glass-card">
+                    <h4>Step 4: 綜合判決</h4>
+                    <div class="method-formula">Margin of Safety Score</div>
+                    <p>結合以上三個維度給出綜合安全邊際分數，識別最具投資價值的標的。</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-left">
+                <span class="footer-brand">⚾ 棒球內在價值分析系統</span>
+                <span class="footer-copyright">© 2025 Baseball Intrinsic Value Analysis. Data from Baseball Savant (Statcast).</span>
+            </div>
+            <div class="footer-right">
+                <span class="footer-quote">"Price is what you pay. Value is what you get." — Warren Buffett</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
